@@ -30,15 +30,28 @@ function buildMetaTags(link: Link, baseUrl: string) {
 export function generateCloakingHtml(link: Link, targetUrl: string, baseUrl: string): string {
   const { title, tags } = buildMetaTags(link, baseUrl)
 
+  const sandboxFlags = [
+    'allow-scripts',
+    'allow-same-origin',
+    'allow-forms',
+    'allow-popups',
+    'allow-popups-to-escape-sandbox',
+  ]
+  if (link.cloakingAllowTopNavigation) {
+    sandboxFlags.push('allow-top-navigation-by-user-activation')
+  }
+  const sandbox = sandboxFlags.join(' ')
+
   return `<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${escape(title)}</title>
     ${tags}
 </head>
 <body style="margin:0;overflow:hidden">
-    <iframe src="${escape(targetUrl)}" style="width:100vw;height:100vh;border:none" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" allowfullscreen referrerpolicy="no-referrer"></iframe>
+    <iframe src="${escape(targetUrl)}" style="width:100vw;height:100vh;border:none" sandbox="${sandbox}" allowfullscreen referrerpolicy="no-referrer"></iframe>
     <noscript><meta http-equiv="refresh" content="0;url=${escape(targetUrl)}"></noscript>
 </body>
 </html>`
